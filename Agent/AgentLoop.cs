@@ -33,7 +33,6 @@ public sealed class AgentLoop
 
         var messages = new List<OllamaMessage>(
             await _agentMemory.BuildContextMessagesAsync(userMessage, cancellationToken));
-        var tools = _toolRegistry.GetToolDefinitions();
         var totalPromptTokens = 0;
         var totalCompletionTokens = 0;
 
@@ -41,6 +40,7 @@ public sealed class AgentLoop
         {
             _logger.LogInformation("Agent loop step {Step} started.", step + 1);
 
+            var tools = _toolRegistry.GetToolDefinitions();
             var response = await _ollamaChatService.ChatAsync(messages, tools, cancellationToken);
             messages.Add(response.AssistantMessage);
 

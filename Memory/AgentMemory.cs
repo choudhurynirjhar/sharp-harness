@@ -1,4 +1,5 @@
 using AgentHarness.Ollama;
+using AgentHarness.Skills;
 
 namespace AgentHarness.Memory;
 
@@ -7,15 +8,18 @@ public sealed class AgentMemory
     private readonly ShortTermMemory _shortTermMemory;
     private readonly LongTermMemoryStore _longTermMemoryStore;
     private readonly MemoryConsolidator _memoryConsolidator;
+    private readonly SkillCatalog _skillCatalog;
 
     public AgentMemory(
         ShortTermMemory shortTermMemory,
         LongTermMemoryStore longTermMemoryStore,
-        MemoryConsolidator memoryConsolidator)
+        MemoryConsolidator memoryConsolidator,
+        SkillCatalog skillCatalog)
     {
         _shortTermMemory = shortTermMemory;
         _longTermMemoryStore = longTermMemoryStore;
         _memoryConsolidator = memoryConsolidator;
+        _skillCatalog = skillCatalog;
     }
 
     public async Task<IReadOnlyList<OllamaMessage>> BuildContextMessagesAsync(
@@ -23,6 +27,12 @@ public sealed class AgentMemory
         CancellationToken cancellationToken = default)
     {
         var messages = new List<OllamaMessage>();
+
+        var skillCatalogMessage = _skillCatalog.BuildCatalogSystemMessage();
+        if (!string.IsNullOrWhiteSpace(skillCatalogMessage))
+        {
+            messages.Add(new OllamaMessage("system", skillCatalogMessage));
+        }
 
         var longTermMemory = await _longTermMemoryStore.ReadAsync(cancellationToken);
         if (!string.IsNullOrWhiteSpace(longTermMemory))

@@ -4,6 +4,7 @@ using AgentHarness.Evaluation;
 using AgentHarness.Memory;
 using AgentHarness.Messaging;
 using AgentHarness.Ollama;
+using AgentHarness.Skills;
 using AgentHarness.Tools;
 using AgentRuntime = AgentHarness.Agent.AgentHarness;
 using Microsoft.Extensions.Logging;
@@ -19,7 +20,10 @@ using var loggerFactory = LoggerFactory.Create(builder =>
 
 var evaluationLogger = new AgentEvaluationLogger(loggerFactory.CreateLogger<AgentEvaluationLogger>());
 
-var toolRegistry = new ToolRegistry([new GetCurrentTimeTool(), new HttpRequestTool(), new CommandPromptTool()]);
+var skillCatalog = new SkillCatalog(logger: loggerFactory.CreateLogger<SkillCatalog>());
+var toolRegistry = new ToolRegistry(
+    [new GetCurrentTimeTool(), new HttpRequestTool(), new CommandPromptTool()],
+    skillCatalog);
 var ollamaChatService = new OllamaChatService(
     baseUrl,
     model,
@@ -31,7 +35,7 @@ var memoryConsolidator = new MemoryConsolidator(
     ollamaChatService,
     longTermMemoryStore,
     loggerFactory.CreateLogger<MemoryConsolidator>());
-var agentMemory = new AgentMemory(shortTermMemory, longTermMemoryStore, memoryConsolidator);
+var agentMemory = new AgentMemory(shortTermMemory, longTermMemoryStore, memoryConsolidator, skillCatalog);
 
 var agentLoop = new AgentLoop(
     ollamaChatService,
@@ -56,6 +60,7 @@ try
 {
     Console.WriteLine("AI Agent Harness is ready.");
     Console.WriteLine($"Long-term memory file: {longTermMemoryStore.FilePath}");
+    Console.WriteLine($"Skills directory: {skillCatalog.SkillsRoot} ({skillCatalog.Skills.Count} loaded)");
     Console.WriteLine("Type your prompt and press Enter. Type 'quit' to exit.");
 
     while (true)

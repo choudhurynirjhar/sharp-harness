@@ -1,0 +1,16 @@
+{
+  "name": "greet",
+  "description": "Returns a personalized greeting for the given name.",
+  "runtime": "python",
+  "entry": "greet.py",
+  "parameters": {
+    "type": "object",
+    "required": ["name"],
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "The name of the person to greet."
+      }
+    }
+  }
+}
