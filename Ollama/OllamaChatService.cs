@@ -12,9 +12,18 @@ public sealed class OllamaChatService
     private readonly string _model;
     private readonly ILogger<OllamaChatService> _logger;
 
-    public OllamaChatService(string baseUrl, string model, ILogger<OllamaChatService>? logger = null)
+    public OllamaChatService(
+        string baseUrl,
+        string model,
+        string? apiKey = null,
+        ILogger<OllamaChatService>? logger = null)
     {
         _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            _httpClient.DefaultRequestHeaders.Add("Authorization", apiKey);
+        }
+
         _model = model;
         _logger = logger ?? NullLogger<OllamaChatService>.Instance;
     }

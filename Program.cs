@@ -10,7 +10,8 @@ using AgentRuntime = AgentHarness.Agent.AgentHarness;
 using Microsoft.Extensions.Logging;
 
 var baseUrl = Environment.GetEnvironmentVariable("OLLAMA_BASE_URL") ?? "http://localhost:11434";
-var model = Environment.GetEnvironmentVariable("OLLAMA_MODEL") ?? "qwen3.5:9b";
+var model = Environment.GetEnvironmentVariable("OLLAMA_MODEL") ?? "minimax-m2.5:cloud";
+var ollamaApiKey = Environment.GetEnvironmentVariable("OLLAMA_API_KEY");
 
 using var loggerFactory = LoggerFactory.Create(builder =>
 {
@@ -27,6 +28,7 @@ var toolRegistry = new ToolRegistry(
 var ollamaChatService = new OllamaChatService(
     baseUrl,
     model,
+    ollamaApiKey,
     loggerFactory.CreateLogger<OllamaChatService>());
 
 var longTermMemoryStore = new LongTermMemoryStore();
@@ -37,10 +39,16 @@ var memoryConsolidator = new MemoryConsolidator(
     loggerFactory.CreateLogger<MemoryConsolidator>());
 var agentMemory = new AgentMemory(shortTermMemory, longTermMemoryStore, memoryConsolidator, skillCatalog);
 
+var skillSelector = new SkillSelector(
+    ollamaChatService,
+    skillCatalog,
+    loggerFactory.CreateLogger<SkillSelector>());
+
 var agentLoop = new AgentLoop(
     ollamaChatService,
     toolRegistry,
     agentMemory,
+    skillSelector,
     loggerFactory.CreateLogger<AgentLoop>());
 
 var channel = Channel.CreateUnbounded<AgentRequest>();
