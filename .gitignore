@@ -28,6 +28,7 @@ bld/
 *.userosscache
 *.sln.docstates
 *.DotSettings.user
+**/launchSettings.json
 
 ## NuGet
 *.nupkg
